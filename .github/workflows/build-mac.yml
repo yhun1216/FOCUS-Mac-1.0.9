@@ -1,0 +1,40 @@
+# GitHub에 올리면 Mac 서버가 FOCUS를 자동으로 만들어 줍니다.
+# Actions 탭 → 최신 실행 → 아래 Artifacts에서
+#   FOCUS-dmg : 받은 사람이 바로 쓰는 설치 이미지 (열고 응용 프로그램으로 끌어다 놓기)
+#   FOCUS-app : 앱만 zip
+# 태그(v1.0.9 등)를 올리면 Releases에도 DMG가 붙습니다.
+name: Build FOCUS for Mac
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: swift test
+      - name: Build DMG (Apple Silicon + Intel)
+        run: |
+          chmod +x make-app.sh make-dmg.sh
+          ./make-dmg.sh
+      - name: Zip app
+        run: ditto -c -k --keepParent build/FOCUS.app FOCUS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FOCUS-dmg
+          path: build/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FOCUS-app
+          path: FOCUS.zip
+      - name: Attach to release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/*.dmg
