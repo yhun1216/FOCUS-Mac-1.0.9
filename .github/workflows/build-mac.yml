@@ -14,7 +14,10 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    # Apple Silicon (macos-15) servers are often full; the Intel server builds the same
+    # universal app (arm64 + x86_64). If this one is busy too, try: macos-15 or macos-latest.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Test
