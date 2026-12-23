@@ -1,0 +1,21 @@
+# 시험용: GitHub Actions가 이 계정에서 돌아가는지만 확인합니다 (몇 초면 끝나요).
+# Linux 서버와 Mac 서버를 각각 하나씩 잡아서 인사만 하고 끝납니다.
+name: Runner check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "Linux 서버 OK"
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - run: |
+          echo "Mac 서버 OK"
+          sw_vers
+          uname -m
